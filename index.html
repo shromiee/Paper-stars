@@ -1,0 +1,47 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Paper Stars in a Bottle</title>
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+
+  <div class="app">
+    <h1 class="title">Paper Stars</h1>
+    <p class="subtitle">Reach in, pick a star, find your message</p>
+
+    <div class="bottle-scene">
+      <div class="bottle-wrapper" id="bottleWrapper">
+        <div class="bottle">
+          <div class="cork"></div>
+          <div class="bottle-neck"></div>
+          <div class="bottle-body">
+            <div class="glass-shine"></div>
+            <div class="stars-container" id="starsInBottle"></div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="color-selector">
+      <p class="pick-text">Which color is your star?</p>
+      <div class="color-buttons" id="colorButtons"></div>
+    </div>
+  </div>
+
+  <!-- Message modal -->
+  <div class="message-overlay" id="messageOverlay">
+    <div class="message-card" id="messageCard">
+      <span class="message-star" id="messageStar">★</span>
+      <p class="message-theme" id="messageTheme"></p>
+      <p class="message-text" id="messageText"></p>
+      <button class="close-btn" id="closeBtn">Put it back ✦</button>
+    </div>
+  </div>
+
+  <script src="messages.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>
