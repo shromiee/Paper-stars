@@ -1,80 +1,77 @@
 document.addEventListener('DOMContentLoaded', () => {
-  const bottleWrapper  = document.getElementById('bottleWrapper');
-  const starsInBottle  = document.getElementById('starsInBottle');
-  const colorButtonsEl = document.getElementById('colorButtons');
-  const messageOverlay = document.getElementById('messageOverlay');
-  const messageStar    = document.getElementById('messageStar');
-  const messageTheme   = document.getElementById('messageTheme');
-  const messageText    = document.getElementById('messageText');
-  const closeBtn       = document.getElementById('closeBtn');
+  const jarWrapper  = document.getElementById('jarWrapper');
+  const colourList  = document.getElementById('colourList');
+  const revealBtn   = document.getElementById('revealBtn');
+  const slipOverlay = document.getElementById('slipOverlay');
+  const slipColour  = document.getElementById('slipColour');
+  const slipTheme   = document.getElementById('slipTheme');
+  const slipStar    = document.getElementById('slipStar');
+  const slipMessage = document.getElementById('slipMessage');
+  const backBtn     = document.getElementById('backBtn');
 
-  function generateBottleStars() {
-    const colors = STAR_COLORS.map(c => c.color);
-    for (let i = 0; i < 30; i++) {
-      const el = document.createElement('span');
-      el.className   = 'star-in-bottle';
-      el.textContent = '★';
-      el.style.color            = colors[Math.floor(Math.random() * colors.length)];
-      el.style.left             = (4 + Math.random() * 86) + '%';
-      el.style.top              = (4 + Math.random() * 88) + '%';
-      el.style.fontSize         = (8 + Math.random() * 12) + 'px';
-      el.style.opacity          = (0.5 + Math.random() * 0.5).toFixed(2);
-      el.style.animationDelay   = -(Math.random() * 5) + 's';
-      el.style.animationDuration= (2.5 + Math.random() * 3.5) + 's';
-      starsInBottle.appendChild(el);
-    }
+  let selected = null;
+
+  function shakeJar() {
+    jarWrapper.classList.remove('shake');
+    void jarWrapper.offsetWidth;
+    jarWrapper.classList.add('shake');
+    setTimeout(() => jarWrapper.classList.remove('shake'), 950);
   }
 
-  function generateColorButtons() {
-    STAR_COLORS.forEach(colorData => {
-      const btn = document.createElement('button');
-      btn.className = 'color-btn';
-      btn.style.backgroundColor = colorData.color;
-      btn.style.color = colorData.textColor || '#ffffff';
-      btn.setAttribute('aria-label', colorData.name + ' star');
-      btn.innerHTML = `
-        <span class="btn-star">★</span>
-        <span class="btn-label">${colorData.name}</span>
+  function buildList() {
+    STAR_COLORS.forEach(c => {
+      const row = document.createElement('div');
+      row.className = 'colour-row';
+      row.innerHTML = `
+        <span class="row-star" style="color:${c.color}">★</span>
+        <span class="row-info">
+          <span class="row-name">${c.name}</span>
+          <span class="row-theme">${c.theme}</span>
+        </span>
+        <span class="row-check" style="color:${c.color}">✓</span>
       `;
-      btn.addEventListener('click', () => onColorPicked(colorData));
-      colorButtonsEl.appendChild(btn);
+      row.addEventListener('click', () => pick(row, c));
+      colourList.appendChild(row);
     });
   }
 
-  function onColorPicked(colorData) {
-    bottleWrapper.classList.remove('shake');
-    void bottleWrapper.offsetWidth; // force reflow to restart animation
-    bottleWrapper.classList.add('shake');
-
-    setTimeout(() => bottleWrapper.classList.remove('shake'), 920);
-
-    const msgs = colorData.messages;
-    const msg  = msgs[Math.floor(Math.random() * msgs.length)];
-    setTimeout(() => showMessage(colorData, msg), 970);
+  function pick(row, c) {
+    document.querySelectorAll('.colour-row').forEach(r => {
+      r.classList.remove('selected');
+      r.style.borderColor = 'transparent';
+    });
+    row.classList.add('selected');
+    row.style.borderColor = c.color;
+    selected = c;
+    revealBtn.disabled = false;
   }
 
-  function showMessage(colorData, text) {
-    messageStar.textContent          = '★';
-    messageStar.style.color          = colorData.color;
-    messageStar.style.textShadow     = `0 0 30px ${colorData.color}`;
-    messageTheme.textContent         = colorData.theme;
-    messageTheme.style.color         = colorData.color;
-    messageText.textContent          = text;
-    messageOverlay.classList.add('visible');
+  function reveal() {
+    if (!selected) return;
+    shakeJar();
+    const msg = selected.messages[Math.floor(Math.random() * selected.messages.length)];
+    setTimeout(() => {
+      slipColour.textContent      = selected.name;
+      slipTheme.textContent       = selected.theme;
+      slipStar.textContent        = '★';
+      slipStar.style.color        = selected.color;
+      slipStar.style.textShadow   = `0 0 18px ${selected.color}`;
+      slipMessage.textContent     = msg;
+      slipOverlay.classList.add('visible');
+    }, 990);
   }
 
-  function closeMessage() {
-    messageOverlay.classList.remove('visible');
+  function close() {
+    slipOverlay.classList.remove('visible');
   }
 
-  closeBtn.addEventListener('click', closeMessage);
-  messageOverlay.addEventListener('click', e => {
-    if (e.target === messageOverlay) closeMessage();
-  });
-  document.addEventListener('keydown', e => {
-    if (e.key === 'Escape') closeMessage();
-  });
+  revealBtn.addEventListener('click', reveal);
+  backBtn.addEventListener('click', close);
+  slipOverlay.addEventListener('click', e => { if (e.target === slipOverlay) close(); });
+  document.addEventListener('keydown', e => { if (e.key === 'Escape') close(); });
 
-  generateBottleStars();
-  generateColorButtons();
+  // Intro shake on load
+  setTimeout(shakeJar, 700);
+
+  buildList();
 });

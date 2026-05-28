@@ -3,41 +3,132 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Paper Stars in a Bottle</title>
+  <title>Star Jar</title>
   <link rel="stylesheet" href="styles.css">
 </head>
 <body>
 
   <div class="app">
-    <h1 class="title">Paper Stars</h1>
-    <p class="subtitle">Reach in, pick a star, find your message</p>
 
-    <div class="bottle-scene">
-      <div class="bottle-wrapper" id="bottleWrapper">
-        <div class="bottle">
-          <div class="cork"></div>
-          <div class="bottle-neck"></div>
-          <div class="bottle-body">
-            <div class="glass-shine"></div>
-            <div class="stars-container" id="starsInBottle"></div>
-          </div>
-        </div>
+    <header class="header">
+      <h1 class="title">✦ STAR JAR ✦</h1>
+      <p class="subtitle">reach in · pick a star · find your message</p>
+    </header>
+
+    <!-- Jar illustration (SVG, no background) -->
+    <div class="jar-wrapper" id="jarWrapper">
+      <svg class="jar-svg" viewBox="0 0 220 270" xmlns="http://www.w3.org/2000/svg" overflow="visible">
+
+        <!-- Outer floating stars -->
+        <text x="4"   y="72"  class="outer-star" fill="#f5c842" font-size="13" font-family="serif" style="animation-delay:-0.5s;animation-duration:3.2s">★</text>
+        <text x="200" y="90"  class="outer-star" fill="#f5c842" font-size="9"  font-family="serif" style="animation-delay:-1.5s;animation-duration:4s">★</text>
+        <text x="10"  y="162" class="outer-star" fill="#f5c842" font-size="8"  font-family="serif" style="animation-delay:-2.1s;animation-duration:3.6s">★</text>
+        <text x="202" y="178" class="outer-star" fill="#f5c842" font-size="12" font-family="serif" style="animation-delay:-0.9s;animation-duration:4.4s">★</text>
+        <text x="2"   y="232" class="outer-star" fill="#f5c842" font-size="7"  font-family="serif" style="animation-delay:-1.3s;animation-duration:3.8s">★</text>
+        <text x="207" y="248" class="outer-star" fill="#f5c842" font-size="10" font-family="serif" style="animation-delay:-2.6s;animation-duration:4.1s">★</text>
+        <text x="22"  y="112" class="outer-star" fill="#f5c842" font-size="7"  font-family="serif" style="animation-delay:-3.1s;animation-duration:5s">★</text>
+        <text x="190" y="135" class="outer-star" fill="#f5c842" font-size="8"  font-family="serif" style="animation-delay:-1.9s;animation-duration:3.3s">★</text>
+        <text x="32"  y="52"  class="outer-star" fill="#f5c842" font-size="6"  font-family="serif" style="animation-delay:-0.7s;animation-duration:4.7s">★</text>
+        <text x="178" y="58"  class="outer-star" fill="#f5c842" font-size="7"  font-family="serif" style="animation-delay:-2.9s;animation-duration:3.5s">★</text>
+
+        <!-- Shadow under jar -->
+        <ellipse cx="110" cy="260" rx="70" ry="9" fill="rgba(100,70,40,0.10)"/>
+
+        <!-- Jar body (glass) -->
+        <rect x="36" y="62" width="148" height="180" rx="24"
+              fill="rgba(210,235,248,0.25)"
+              stroke="#bcd2de" stroke-width="2"/>
+
+        <!-- Inner warm glow -->
+        <ellipse cx="110" cy="155" rx="60" ry="74" fill="rgba(255,242,160,0.38)"/>
+        <ellipse cx="110" cy="155" rx="36" ry="48" fill="rgba(255,248,190,0.22)"/>
+
+        <!-- Stars inside jar (all your star colours) -->
+        <text class="inner-star" x="72"  y="108" fill="#FF69B4" font-size="21" font-family="serif" opacity="0.88" style="animation-delay:-0.3s;animation-duration:3s">★</text>
+        <text class="inner-star" x="113" y="93"  fill="#FFD700" font-size="15" font-family="serif" opacity="0.82" style="animation-delay:-1.2s;animation-duration:3.8s">★</text>
+        <text class="inner-star" x="142" y="120" fill="#66BB6A" font-size="19" font-family="serif" opacity="0.80" style="animation-delay:-0.8s;animation-duration:4s">★</text>
+        <text class="inner-star" x="58"  y="150" fill="#64B5F6" font-size="13" font-family="serif" opacity="0.75" style="animation-delay:-2s;animation-duration:3.5s">★</text>
+        <text class="inner-star" x="95"  y="140" fill="#FFD700" font-size="23" font-family="serif" opacity="0.90" style="animation-delay:-0.5s;animation-duration:2.8s">★</text>
+        <text class="inner-star" x="132" y="157" fill="#AB47BC" font-size="12" font-family="serif" opacity="0.72" style="animation-delay:-1.5s;animation-duration:4.2s">★</text>
+        <text class="inner-star" x="70"  y="183" fill="#FFA726" font-size="20" font-family="serif" opacity="0.85" style="animation-delay:-2.5s;animation-duration:3.3s">★</text>
+        <text class="inner-star" x="116" y="198" fill="#EF5350" font-size="14" font-family="serif" opacity="0.75" style="animation-delay:-1s;animation-duration:3.7s">★</text>
+        <text class="inner-star" x="148" y="184" fill="#FF69B4" font-size="18" font-family="serif" opacity="0.80" style="animation-delay:-3s;animation-duration:4.5s">★</text>
+        <text class="inner-star" x="56"  y="214" fill="#FFD700" font-size="11" font-family="serif" opacity="0.65" style="animation-delay:-0.2s;animation-duration:3.2s">★</text>
+        <text class="inner-star" x="88"  y="224" fill="#66BB6A" font-size="17" font-family="serif" opacity="0.70" style="animation-delay:-1.8s;animation-duration:4.8s">★</text>
+        <text class="inner-star" x="132" y="220" fill="#64B5F6" font-size="13" font-family="serif" opacity="0.65" style="animation-delay:-2.2s;animation-duration:3.6s">★</text>
+
+        <!-- Glass shine streaks -->
+        <rect x="50" y="76" width="13" height="136" rx="6.5" fill="rgba(255,255,255,0.38)"/>
+        <rect x="68" y="83" width="6"  height="72"  rx="3"   fill="rgba(255,255,255,0.18)"/>
+
+        <!-- Neck ring -->
+        <rect x="44" y="56" width="132" height="12" rx="6"
+              fill="rgba(188,212,226,0.60)"
+              stroke="#a8c3d0" stroke-width="1.2"/>
+
+        <!-- Lid -->
+        <rect x="44" y="22" width="132" height="38" rx="10"
+              fill="#c8d8e2"
+              stroke="#a8beca" stroke-width="1.5"/>
+        <line x1="46" y1="34" x2="174" y2="34" stroke="#9eb6c2" stroke-width="1" opacity="0.7"/>
+        <line x1="46" y1="46" x2="174" y2="46" stroke="#9eb6c2" stroke-width="1" opacity="0.7"/>
+        <!-- Lid shine -->
+        <rect x="54" y="27" width="38" height="26" rx="7" fill="rgba(255,255,255,0.32)"/>
+
+      </svg>
+    </div>
+
+    <!-- Colour selection card -->
+    <div class="menu-card">
+      <div class="menu-header">
+        <span class="menu-label">SELECT YOUR STAR</span>
       </div>
+      <div class="menu-divider"></div>
+      <div class="colour-list" id="colourList"></div>
+      <div class="menu-divider"></div>
+      <div class="dots-row">· · · · · · · · · ·</div>
     </div>
 
-    <div class="color-selector">
-      <p class="pick-text">Which color is your star?</p>
-      <div class="color-buttons" id="colorButtons"></div>
-    </div>
+    <button class="reveal-btn" id="revealBtn" disabled>
+      REVEAL MY MESSAGE →
+    </button>
+
   </div>
 
-  <!-- Message modal -->
-  <div class="message-overlay" id="messageOverlay">
-    <div class="message-card" id="messageCard">
-      <span class="message-star" id="messageStar">★</span>
-      <p class="message-theme" id="messageTheme"></p>
-      <p class="message-text" id="messageText"></p>
-      <button class="close-btn" id="closeBtn">Put it back ✦</button>
+  <!-- Message slip overlay -->
+  <div class="slip-overlay" id="slipOverlay">
+    <div class="slip-card">
+
+      <div class="slip-top">
+        <p class="slip-heading">✦ MESSAGE SLIP ✦</p>
+        <div class="slip-divider"></div>
+        <div class="slip-row">
+          <span class="slip-key">Colour</span>
+          <span class="slip-val" id="slipColour">—</span>
+        </div>
+        <div class="slip-row">
+          <span class="slip-key">Theme</span>
+          <span class="slip-val" id="slipTheme">—</span>
+        </div>
+        <div class="slip-divider"></div>
+        <div class="dots-row">· · · · · · · · · ·</div>
+      </div>
+
+      <div class="tear-strip">
+        <div class="tear-line"></div>
+        <span class="tear-text">✂ &nbsp;TEAR HERE&nbsp; ✂</span>
+        <div class="tear-line"></div>
+      </div>
+
+      <div class="slip-bottom">
+        <span class="slip-star" id="slipStar">★</span>
+        <p class="slip-message" id="slipMessage"></p>
+        <div class="slip-divider"></div>
+        <p class="slip-thanks">THANK YOU &nbsp;♡</p>
+      </div>
+
+      <button class="back-btn" id="backBtn">← back to jar</button>
+
     </div>
   </div>
 
