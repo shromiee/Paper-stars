@@ -1,0 +1,630 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Star Jar</title>
+  <style>
+    *, *::before, *::after { margin: 0; padding: 0; box-sizing: border-box; }
+
+    :root {
+      --bg:       #f2ede4;
+      --surface:  #faf7f2;
+      --border:   #d8d0c4;
+      --dash:     #c8bfb4;
+      --text:     #2c1a0e;
+      --dim:      #7a6355;
+      --accent:   #7c4f2f;
+      --accent-h: #653f22;
+    }
+
+    body {
+      min-height: 100vh;
+      background: var(--bg);
+      font-family: 'Georgia', serif;
+      color: var(--text);
+      display: flex;
+      justify-content: center;
+      padding-bottom: 60px;
+    }
+
+    .app {
+      max-width: 420px;
+      width: 100%;
+      padding: 40px 20px 20px;
+      text-align: center;
+    }
+
+    .title {
+      font-family: 'Courier New', Courier, monospace;
+      font-size: clamp(1.3rem, 5vw, 1.75rem);
+      font-weight: bold;
+      letter-spacing: 0.14em;
+      color: var(--text);
+      margin-bottom: 6px;
+    }
+
+    .subtitle {
+      font-size: 0.78rem;
+      color: var(--dim);
+      font-style: italic;
+      letter-spacing: 0.1em;
+      margin-bottom: 20px;
+    }
+
+    /* ── JAR ── */
+    .jar-wrapper {
+      width: 210px;
+      margin: 0 auto 26px;
+      transform-origin: bottom center;
+      animation: idle-sway 5s ease-in-out infinite;
+    }
+
+    .jar-wrapper.shake {
+      animation: jar-shake 0.92s ease-in-out;
+    }
+
+    @keyframes idle-sway {
+      0%, 100% { transform: rotate(-1deg); }
+      50%       { transform: rotate(1deg); }
+    }
+
+    @keyframes jar-shake {
+      0%   { transform: rotate(0deg)   translateX(0); }
+      10%  { transform: rotate(-9deg)  translateX(-6px); }
+      20%  { transform: rotate(9deg)   translateX(6px); }
+      30%  { transform: rotate(-7deg)  translateX(-5px); }
+      40%  { transform: rotate(7deg)   translateX(5px); }
+      50%  { transform: rotate(-4deg)  translateX(-3px); }
+      60%  { transform: rotate(4deg)   translateX(3px); }
+      70%  { transform: rotate(-2deg)  translateX(-2px); }
+      80%  { transform: rotate(2deg)   translateX(2px); }
+      90%  { transform: rotate(-1deg)  translateX(-1px); }
+      100% { transform: rotate(0deg)   translateX(0); }
+    }
+
+    .jar-svg { width: 100%; height: auto; overflow: visible; }
+
+    .inner-star { animation: float-inner ease-in-out infinite; }
+    .outer-star { animation: float-outer ease-in-out infinite; }
+
+    @keyframes float-inner {
+      0%, 100% { transform: translateY(0px); }
+      50%       { transform: translateY(-5px); }
+    }
+
+    @keyframes float-outer {
+      0%, 100% { opacity: 0.55; transform: translateY(0) scale(1); }
+      50%       { opacity: 0.95; transform: translateY(-6px) scale(1.12); }
+    }
+
+    /* ── MENU CARD ── */
+    .menu-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 18px;
+      padding: 20px 0 8px;
+      margin-bottom: 18px;
+      text-align: left;
+    }
+
+    .menu-header { text-align: center; padding: 0 20px 16px; }
+
+    .menu-label {
+      font-family: 'Courier New', Courier, monospace;
+      font-size: 0.72rem;
+      letter-spacing: 0.18em;
+      color: var(--dim);
+    }
+
+    .menu-divider {
+      border: none;
+      border-top: 1.5px dashed var(--dash);
+      margin: 0 20px;
+    }
+
+    .colour-list { padding: 6px 0; }
+
+    .colour-row {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      margin: 4px 12px;
+      padding: 13px 16px;
+      border-radius: 10px;
+      border: 2px solid transparent;
+      cursor: pointer;
+      transition: background 0.15s, border-color 0.2s;
+    }
+
+    .colour-row:hover { background: rgba(0,0,0,0.04); }
+    .colour-row.selected { background: rgba(0,0,0,0.03); }
+
+    .row-star {
+      font-size: 1.4rem;
+      line-height: 1;
+      flex-shrink: 0;
+      filter: drop-shadow(0 0 4px currentColor);
+    }
+
+    .row-info { flex: 1; min-width: 0; }
+
+    .row-name {
+      display: block;
+      font-family: 'Courier New', Courier, monospace;
+      font-size: 0.9rem;
+      font-weight: bold;
+      letter-spacing: 0.02em;
+      color: var(--text);
+    }
+
+    .row-theme {
+      display: block;
+      font-size: 0.73rem;
+      color: var(--dim);
+      font-style: italic;
+      margin-top: 2px;
+    }
+
+    .row-check {
+      font-size: 0.95rem;
+      opacity: 0;
+      transition: opacity 0.2s;
+      flex-shrink: 0;
+    }
+
+    .colour-row.selected .row-check { opacity: 1; }
+
+    .dots-row {
+      text-align: center;
+      padding: 10px 20px 6px;
+      color: var(--dash);
+      font-size: 0.78rem;
+      letter-spacing: 0.08em;
+    }
+
+    /* ── REVEAL BUTTON ── */
+    .reveal-btn {
+      width: 100%;
+      padding: 18px;
+      background: var(--accent);
+      color: #fff;
+      border: none;
+      border-radius: 50px;
+      font-family: 'Courier New', Courier, monospace;
+      font-size: 0.88rem;
+      font-weight: bold;
+      letter-spacing: 0.13em;
+      cursor: pointer;
+      transition: background 0.2s, transform 0.15s;
+    }
+
+    .reveal-btn:disabled {
+      background: var(--border);
+      color: var(--dim);
+      cursor: not-allowed;
+    }
+
+    .reveal-btn:not(:disabled):hover {
+      background: var(--accent-h);
+      transform: translateY(-1px);
+    }
+
+    .reveal-btn:not(:disabled):active { transform: scale(0.98); }
+
+    /* ── SLIP OVERLAY ── */
+    .slip-overlay {
+      position: fixed;
+      inset: 0;
+      background: rgba(38,24,12,0.52);
+      backdrop-filter: blur(4px);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+      z-index: 999;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.35s ease;
+    }
+
+    .slip-overlay.visible {
+      opacity: 1;
+      pointer-events: all;
+    }
+
+    .slip-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 18px;
+      max-width: 360px;
+      width: 100%;
+      overflow: hidden;
+      transform: translateY(44px);
+      transition: transform 0.42s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+    }
+
+    .slip-overlay.visible .slip-card { transform: translateY(0); }
+
+    .slip-top { padding: 28px 26px 18px; text-align: center; }
+
+    .slip-heading {
+      font-family: 'Courier New', Courier, monospace;
+      font-size: 0.83rem;
+      letter-spacing: 0.18em;
+      color: var(--text);
+      margin-bottom: 18px;
+    }
+
+    .slip-divider {
+      border: none;
+      border-top: 1.5px dashed var(--dash);
+      margin: 14px 0;
+    }
+
+    .slip-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: baseline;
+      padding: 4px 0;
+    }
+
+    .slip-key {
+      font-family: 'Courier New', Courier, monospace;
+      font-size: 0.78rem;
+      color: var(--dim);
+      letter-spacing: 0.04em;
+    }
+
+    .slip-val {
+      font-family: 'Courier New', Courier, monospace;
+      font-size: 0.85rem;
+      font-weight: bold;
+      color: var(--text);
+    }
+
+    .tear-strip {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      padding: 10px 18px;
+      background: var(--bg);
+      border-top: 2px dashed var(--dash);
+      border-bottom: 2px dashed var(--dash);
+    }
+
+    .tear-line { flex: 1; height: 1px; background: var(--dash); }
+
+    .tear-text {
+      font-family: 'Courier New', Courier, monospace;
+      font-size: 0.62rem;
+      letter-spacing: 0.1em;
+      color: var(--dim);
+      white-space: nowrap;
+    }
+
+    .slip-bottom { padding: 24px 26px 20px; text-align: center; }
+
+    .slip-star {
+      font-size: 3.2rem;
+      display: block;
+      margin-bottom: 14px;
+      line-height: 1;
+      animation: pulse-star 2.8s ease-in-out infinite;
+    }
+
+    @keyframes pulse-star {
+      0%, 100% { transform: scale(1) rotate(0deg); }
+      50%       { transform: scale(1.16) rotate(14deg); }
+    }
+
+    .slip-message {
+      font-size: clamp(0.95rem, 3vw, 1.1rem);
+      line-height: 1.82;
+      color: var(--text);
+      font-style: italic;
+      margin-bottom: 18px;
+    }
+
+    .slip-message::before { content: '\201C'; }
+    .slip-message::after  { content: '\201D'; }
+
+    .slip-thanks {
+      font-family: 'Courier New', Courier, monospace;
+      font-size: 0.72rem;
+      letter-spacing: 0.2em;
+      color: var(--dim);
+    }
+
+    .back-btn {
+      display: block;
+      width: 100%;
+      padding: 14px;
+      background: transparent;
+      border: none;
+      border-top: 1px solid var(--border);
+      font-family: 'Courier New', Courier, monospace;
+      font-size: 0.78rem;
+      letter-spacing: 0.08em;
+      color: var(--dim);
+      cursor: pointer;
+      transition: background 0.15s, color 0.15s;
+    }
+
+    .back-btn:hover { background: var(--bg); color: var(--text); }
+
+    @media (max-width: 380px) {
+      .jar-wrapper { width: 178px; }
+      .colour-row  { padding: 11px 12px; }
+      .slip-top, .slip-bottom { padding-left: 18px; padding-right: 18px; }
+    }
+  </style>
+</head>
+<body>
+
+  <div class="app">
+
+    <header>
+      <h1 class="title">✦ STAR JAR ✦</h1>
+      <p class="subtitle">reach in · pick a star · find your message</p>
+    </header>
+
+    <div class="jar-wrapper" id="jarWrapper">
+      <svg class="jar-svg" viewBox="0 0 220 270" xmlns="http://www.w3.org/2000/svg" overflow="visible">
+        <text x="4"   y="72"  class="outer-star" fill="#f5c842" font-size="13" font-family="serif" style="animation-delay:-0.5s;animation-duration:3.2s">★</text>
+        <text x="200" y="90"  class="outer-star" fill="#f5c842" font-size="9"  font-family="serif" style="animation-delay:-1.5s;animation-duration:4s">★</text>
+        <text x="10"  y="162" class="outer-star" fill="#f5c842" font-size="8"  font-family="serif" style="animation-delay:-2.1s;animation-duration:3.6s">★</text>
+        <text x="202" y="178" class="outer-star" fill="#f5c842" font-size="12" font-family="serif" style="animation-delay:-0.9s;animation-duration:4.4s">★</text>
+        <text x="2"   y="232" class="outer-star" fill="#f5c842" font-size="7"  font-family="serif" style="animation-delay:-1.3s;animation-duration:3.8s">★</text>
+        <text x="207" y="248" class="outer-star" fill="#f5c842" font-size="10" font-family="serif" style="animation-delay:-2.6s;animation-duration:4.1s">★</text>
+        <text x="22"  y="112" class="outer-star" fill="#f5c842" font-size="7"  font-family="serif" style="animation-delay:-3.1s;animation-duration:5s">★</text>
+        <text x="190" y="135" class="outer-star" fill="#f5c842" font-size="8"  font-family="serif" style="animation-delay:-1.9s;animation-duration:3.3s">★</text>
+        <text x="32"  y="52"  class="outer-star" fill="#f5c842" font-size="6"  font-family="serif" style="animation-delay:-0.7s;animation-duration:4.7s">★</text>
+        <text x="178" y="58"  class="outer-star" fill="#f5c842" font-size="7"  font-family="serif" style="animation-delay:-2.9s;animation-duration:3.5s">★</text>
+
+        <ellipse cx="110" cy="260" rx="70" ry="9" fill="rgba(100,70,40,0.10)"/>
+
+        <rect x="36" y="62" width="148" height="180" rx="24"
+              fill="rgba(210,235,248,0.25)" stroke="#bcd2de" stroke-width="2"/>
+
+        <ellipse cx="110" cy="155" rx="60" ry="74" fill="rgba(255,242,160,0.38)"/>
+        <ellipse cx="110" cy="155" rx="36" ry="48" fill="rgba(255,248,190,0.22)"/>
+
+        <text class="inner-star" x="72"  y="108" fill="#FF69B4" font-size="21" font-family="serif" opacity="0.88" style="animation-delay:-0.3s;animation-duration:3s">★</text>
+        <text class="inner-star" x="113" y="93"  fill="#FFD700" font-size="15" font-family="serif" opacity="0.82" style="animation-delay:-1.2s;animation-duration:3.8s">★</text>
+        <text class="inner-star" x="142" y="120" fill="#66BB6A" font-size="19" font-family="serif" opacity="0.80" style="animation-delay:-0.8s;animation-duration:4s">★</text>
+        <text class="inner-star" x="58"  y="150" fill="#64B5F6" font-size="13" font-family="serif" opacity="0.75" style="animation-delay:-2s;animation-duration:3.5s">★</text>
+        <text class="inner-star" x="95"  y="140" fill="#FFD700" font-size="23" font-family="serif" opacity="0.90" style="animation-delay:-0.5s;animation-duration:2.8s">★</text>
+        <text class="inner-star" x="132" y="157" fill="#AB47BC" font-size="12" font-family="serif" opacity="0.72" style="animation-delay:-1.5s;animation-duration:4.2s">★</text>
+        <text class="inner-star" x="70"  y="183" fill="#FFA726" font-size="20" font-family="serif" opacity="0.85" style="animation-delay:-2.5s;animation-duration:3.3s">★</text>
+        <text class="inner-star" x="116" y="198" fill="#EF5350" font-size="14" font-family="serif" opacity="0.75" style="animation-delay:-1s;animation-duration:3.7s">★</text>
+        <text class="inner-star" x="148" y="184" fill="#FF69B4" font-size="18" font-family="serif" opacity="0.80" style="animation-delay:-3s;animation-duration:4.5s">★</text>
+        <text class="inner-star" x="56"  y="214" fill="#FFD700" font-size="11" font-family="serif" opacity="0.65" style="animation-delay:-0.2s;animation-duration:3.2s">★</text>
+        <text class="inner-star" x="88"  y="224" fill="#66BB6A" font-size="17" font-family="serif" opacity="0.70" style="animation-delay:-1.8s;animation-duration:4.8s">★</text>
+        <text class="inner-star" x="132" y="220" fill="#64B5F6" font-size="13" font-family="serif" opacity="0.65" style="animation-delay:-2.2s;animation-duration:3.6s">★</text>
+
+        <rect x="50" y="76" width="13" height="136" rx="6.5" fill="rgba(255,255,255,0.38)"/>
+        <rect x="68" y="83" width="6"  height="72"  rx="3"   fill="rgba(255,255,255,0.18)"/>
+
+        <rect x="44" y="56" width="132" height="12" rx="6"
+              fill="rgba(188,212,226,0.60)" stroke="#a8c3d0" stroke-width="1.2"/>
+
+        <rect x="44" y="22" width="132" height="38" rx="10"
+              fill="#c8d8e2" stroke="#a8beca" stroke-width="1.5"/>
+        <line x1="46" y1="34" x2="174" y2="34" stroke="#9eb6c2" stroke-width="1" opacity="0.7"/>
+        <line x1="46" y1="46" x2="174" y2="46" stroke="#9eb6c2" stroke-width="1" opacity="0.7"/>
+        <rect x="54" y="27" width="38" height="26" rx="7" fill="rgba(255,255,255,0.32)"/>
+      </svg>
+    </div>
+
+    <div class="menu-card">
+      <div class="menu-header">
+        <span class="menu-label">SELECT YOUR STAR</span>
+      </div>
+      <div class="menu-divider"></div>
+      <div class="colour-list" id="colourList"></div>
+      <div class="menu-divider"></div>
+      <div class="dots-row">· · · · · · · · · ·</div>
+    </div>
+
+    <button class="reveal-btn" id="revealBtn" disabled>REVEAL MY MESSAGE →</button>
+
+  </div>
+
+  <div class="slip-overlay" id="slipOverlay">
+    <div class="slip-card">
+      <div class="slip-top">
+        <p class="slip-heading">✦ MESSAGE SLIP ✦</p>
+        <div class="slip-divider"></div>
+        <div class="slip-row">
+          <span class="slip-key">Colour</span>
+          <span class="slip-val" id="slipColour">—</span>
+        </div>
+        <div class="slip-row">
+          <span class="slip-key">Theme</span>
+          <span class="slip-val" id="slipTheme">—</span>
+        </div>
+        <div class="slip-divider"></div>
+        <div class="dots-row">· · · · · · · · · ·</div>
+      </div>
+      <div class="tear-strip">
+        <div class="tear-line"></div>
+        <span class="tear-text">✂ &nbsp;TEAR HERE&nbsp; ✂</span>
+        <div class="tear-line"></div>
+      </div>
+      <div class="slip-bottom">
+        <span class="slip-star" id="slipStar">★</span>
+        <p class="slip-message" id="slipMessage"></p>
+        <div class="slip-divider"></div>
+        <p class="slip-thanks">THANK YOU &nbsp;♡</p>
+      </div>
+      <button class="back-btn" id="backBtn">← back to jar</button>
+    </div>
+  </div>
+
+  <script>
+    // ═══════════════════════════════════════════════════════
+    //  YOUR MESSAGES — edit below to change star messages
+    // ═══════════════════════════════════════════════════════
+    const STAR_COLORS = [
+      {
+        id: "pink", name: "Pink", color: "#FF69B4",
+        theme: "Love & Affection",
+        messages: [
+          "You are deeply loved.",
+          "Someone's heart lights up just thinking about you.",
+          "The world is softer because you're in it.",
+          "You deserve every bit of the love you give to others.",
+          "You are someone's absolute favorite person.",
+        ]
+      },
+      {
+        id: "yellow", name: "Yellow", color: "#FFD700",
+        theme: "Joy & Sunshine",
+        messages: [
+          "Today holds something beautiful — keep your eyes open.",
+          "Your smile is contagious. Use it often.",
+          "Little joys are everywhere. You just found one.",
+          "You bring sunshine into every room you enter.",
+          "Happiness isn't far — it's hiding in small things.",
+        ]
+      },
+      {
+        id: "blue", name: "Blue", color: "#64B5F6",
+        theme: "Peace & Calm",
+        messages: [
+          "Breathe. Everything is going to be okay.",
+          "You are allowed to rest. Rest is not giving up.",
+          "Still waters run deep — and so do you.",
+          "Peace finds those who seek it. Keep going.",
+          "You don't have to figure it all out today.",
+        ]
+      },
+      {
+        id: "green", name: "Green", color: "#66BB6A",
+        theme: "Hope & Growth",
+        messages: [
+          "You are growing, even when it doesn't feel like it.",
+          "Every new beginning comes from another beginning's end.",
+          "Your roots are deep. You will weather this storm.",
+          "Something wonderful is quietly taking shape in your life.",
+          "Growth is not always loud. Sometimes it whispers.",
+        ]
+      },
+      {
+        id: "purple", name: "Purple", color: "#AB47BC",
+        theme: "Magic & Wonder",
+        messages: [
+          "There is magic in ordinary moments — you just witnessed one.",
+          "You are more extraordinary than you realize.",
+          "The universe has been quietly conspiring in your favor.",
+          "Mystery is beautiful. Not everything needs an explanation.",
+          "You carry stardust in your bones.",
+        ]
+      },
+      {
+        id: "orange", name: "Orange", color: "#FFA726",
+        theme: "Energy & Courage",
+        messages: [
+          "You are braver than you believe.",
+          "Take the leap — the net will appear.",
+          "Your energy is magnetic. The world wants more of it.",
+          "Adventure is calling. Say yes.",
+          "Courage isn't the absence of fear — it's choosing to go anyway.",
+        ]
+      },
+      {
+        id: "red", name: "Red", color: "#EF5350",
+        theme: "Passion & Strength",
+        messages: [
+          "You are stronger than the hardest thing you've faced.",
+          "Passion like yours is rare. Never dim it.",
+          "Your fire doesn't burn others — it lights the way.",
+          "What you feel deeply matters. Honor it.",
+          "Strength isn't the absence of struggle — you have both.",
+        ]
+      },
+      {
+        id: "white", name: "White", color: "#DEDEDE",
+        theme: "Wishes & Dreams",
+        messages: [
+          "Make a wish — this one might just come true.",
+          "Your dreams are valid. Don't stop reaching.",
+          "A blank page is full of possibilities. So are you.",
+          "Wish it. Want it. Work for it. Believe in it.",
+          "The best chapters of your story are still unwritten.",
+        ]
+      },
+    ];
+
+    // ═══════════════════════════════════════════════════════
+    //  App logic — no need to edit below this line
+    // ═══════════════════════════════════════════════════════
+    const jarWrapper  = document.getElementById('jarWrapper');
+    const colourList  = document.getElementById('colourList');
+    const revealBtn   = document.getElementById('revealBtn');
+    const slipOverlay = document.getElementById('slipOverlay');
+    const slipColour  = document.getElementById('slipColour');
+    const slipTheme   = document.getElementById('slipTheme');
+    const slipStar    = document.getElementById('slipStar');
+    const slipMessage = document.getElementById('slipMessage');
+    const backBtn     = document.getElementById('backBtn');
+
+    let selected = null;
+
+    function shakeJar() {
+      jarWrapper.classList.remove('shake');
+      void jarWrapper.offsetWidth;
+      jarWrapper.classList.add('shake');
+      setTimeout(() => jarWrapper.classList.remove('shake'), 950);
+    }
+
+    STAR_COLORS.forEach(c => {
+      const row = document.createElement('div');
+      row.className = 'colour-row';
+      row.innerHTML = `
+        <span class="row-star" style="color:${c.color}">★</span>
+        <span class="row-info">
+          <span class="row-name">${c.name}</span>
+          <span class="row-theme">${c.theme}</span>
+        </span>
+        <span class="row-check" style="color:${c.color}">✓</span>
+      `;
+      row.addEventListener('click', () => {
+        document.querySelectorAll('.colour-row').forEach(r => {
+          r.classList.remove('selected');
+          r.style.borderColor = 'transparent';
+        });
+        row.classList.add('selected');
+        row.style.borderColor = c.color;
+        selected = c;
+        revealBtn.disabled = false;
+      });
+      colourList.appendChild(row);
+    });
+
+    revealBtn.addEventListener('click', () => {
+      if (!selected) return;
+      shakeJar();
+      const msg = selected.messages[Math.floor(Math.random() * selected.messages.length)];
+      setTimeout(() => {
+        slipColour.textContent    = selected.name;
+        slipTheme.textContent     = selected.theme;
+        slipStar.textContent      = '★';
+        slipStar.style.color      = selected.color;
+        slipStar.style.textShadow = `0 0 18px ${selected.color}`;
+        slipMessage.textContent   = msg;
+        slipOverlay.classList.add('visible');
+      }, 990);
+    });
+
+    function closeSlip() { slipOverlay.classList.remove('visible'); }
+
+    backBtn.addEventListener('click', closeSlip);
+    slipOverlay.addEventListener('click', e => { if (e.target === slipOverlay) closeSlip(); });
+    document.addEventListener('keydown', e => { if (e.key === 'Escape') closeSlip(); });
+
+    setTimeout(shakeJar, 700);
+  </script>
+</body>
+</html>
